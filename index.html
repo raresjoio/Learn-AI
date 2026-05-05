@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Learn AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;
+      --border:rgba(255,255,255,.07);--accent:#7c6aff;--accent2:#ff6a9b;
+      --accent3:#6affda;--text:#f0eeff;--muted:rgba(240,238,255,.45);
+      --glow:rgba(124,106,255,.25);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);
+      height:100vh;display:flex;flex-direction:column;overflow:hidden;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 20%,rgba(124,106,255,.12) 0%,transparent 60%),
+        radial-gradient(ellipse 40% 60% at 80% 80%,rgba(106,255,218,.08) 0%,transparent 60%),
+        radial-gradient(ellipse 50% 30% at 60% 10%,rgba(255,106,155,.07) 0%,transparent 50%);
+    }
+    #app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;max-width:820px;margin:0 auto;width:100%}
+
+    /* HEADER */
+    #header{
+      padding:14px 24px;display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid var(--border);flex-shrink:0;
+      background:rgba(10,10,15,.85);backdrop-filter:blur(20px);
+    }
+    .logo-area{display:flex;align-items:center;gap:12px}
+    .logo-icon{
+      width:38px;height:38px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border-radius:10px;display:flex;align-items:center;justify-content:center;
+      font-size:18px;box-shadow:0 0 18px var(--glow);
+      animation:pulse-logo 3s ease-in-out infinite;
+    }
+    @keyframes pulse-logo{0%,100%{box-shadow:0 0 18px var(--glow)}50%{box-shadow:0 0 32px rgba(124,106,255,.5)}}
+    .logo-text h1{font-size:17px;font-weight:800;letter-spacing:-.02em;
+      background:linear-gradient(90deg,var(--text),var(--accent));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .logo-text p{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:1px}
+
+    .header-right{display:flex;align-items:center;gap:10px}
+
+    /* User avatar */
+    .user-chip{
+      display:flex;align-items:center;gap:8px;
+      background:var(--surface2);border:1px solid var(--border);
+      border-radius:20px;padding:4px 10px 4px 4px;cursor:pointer;
+      text-decoration:none;color:var(--text);font-size:12px;font-weight:600;
+      transition:all .15s;
+    }
+    .user-chip:hover{border-color:rgba(124,106,255,.4)}
+    .user-chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+    .user-chip span{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    /* Backup button */
+    .btn-backup{
+      display:flex;align-items:center;gap:6px;
+      background:rgba(106,255,218,.1);border:1px solid rgba(106,255,218,.3);
+      color:var(--accent3);border-radius:8px;padding:6px 12px;
+      font-size:12px;font-weight:700;font-family:'Syne',sans-serif;
+      cursor:pointer;transition:all .15s;
+    }
+    .btn-backup:hover{background:rgba(106,255,218,.2);transform:translateY(-1px)}
+
+    /* Lang */
+    .lang-area{display:flex;align-items:center;gap:8px}
+    .lang-label{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace}
+    #lang-select{
+      background:var(--surface2);border:1px solid var(--border);color:var(--text);
+      font-family:'Syne',sans-serif;font-size:12px;font-weight:600;
+      padding:5px 8px;border-radius:8px;cursor:pointer;outline:none;transition:border-color .2s;
+    }
+    #lang-select:focus{border-color:var(--accent)}
+    .lang-pill{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;font-family:'DM Mono',monospace;font-size:10px;
+      padding:3px 9px;border-radius:20px;
+    }
+
+    /* SUBJECT BAR */
+    .subject-bar{
+      display:flex;gap:6px;padding:10px 24px;
+      border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;
+      scrollbar-width:none;background:rgba(10,10,15,.6);
+    }
+    .subject-bar::-webkit-scrollbar{display:none}
+    .subj-btn{
+      padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;
+      font-family:'Syne',sans-serif;cursor:pointer;border:1px solid var(--border);
+      background:var(--surface);color:var(--muted);white-space:nowrap;transition:all .15s;
+    }
+    .subj-btn:hover{border-color:rgba(124,106,255,.4);color:var(--text);background:var(--surface2)}
+    .subj-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 0 14px var(--glow)}
+
+    /* MESSAGES */
+    #messages{
+      flex:1;overflow-y:auto;padding:20px 24px;
+      display:flex;flex-direction:column;gap:14px;
+      scrollbar-width:thin;scrollbar-color:var(--surface2) transparent;
+    }
+    .msg{display:flex;gap:10px;animation:msgIn .25s cubic-bezier(.34,1.56,.64,1)}
+    .msg.user{flex-direction:row-reverse}
+    @keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+    .avatar.ai{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--glow)}
+    .avatar.user{background:var(--surface2);border:1px solid var(--border)}
+    .avatar.user img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+    .bubble-wrap{display:flex;flex-direction:column;max-width:72%}
+    .bubble{padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.7}
+    .msg.ai .bubble{background:var(--surface);border:1px solid var(--border);border-radius:4px 16px 16px 16px;color:var(--text)}
+    .msg.user .bubble{background:linear-gradient(135deg,rgba(124,106,255,.25),rgba(255,106,155,.15));border:1px solid rgba(124,106,255,.3);border-radius:16px 4px 16px 16px;color:var(--text)}
+    .bubble strong{color:var(--accent3);font-weight:700}
+    .bubble em{color:var(--accent2);font-style:italic}
+
+    .typing-dots{display:flex;gap:5px;align-items:center;padding:4px 2px}
+    .typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:dot-bounce 1.4s infinite ease-in-out}
+    .typing-dots span:nth-child(2){animation-delay:.2s;background:var(--accent2)}
+    .typing-dots span:nth-child(3){animation-delay:.4s;background:var(--accent3)}
+    @keyframes dot-bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-7px);opacity:1}}
+
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .chip{
+      padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;
+      font-family:'Syne',sans-serif;border:1px solid rgba(124,106,255,.35);
+      color:var(--accent);cursor:pointer;background:rgba(124,106,255,.08);transition:all .15s;
+    }
+    .chip:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 14px var(--glow)}
+
+    /* INPUT */
+    #input-area{
+      padding:14px 24px 18px;border-top:1px solid var(--border);
+      display:flex;gap:10px;align-items:flex-end;flex-shrink:0;
+      background:rgba(10,10,15,.9);backdrop-filter:blur(20px);
+    }
+    #input-wrap{
+      flex:1;background:var(--surface);border:1px solid var(--border);
+      border-radius:14px;transition:border-color .2s,box-shadow .2s;
+    }
+    #input-wrap:focus-within{border-color:rgba(124,106,255,.5);box-shadow:0 0 0 3px rgba(124,106,255,.1)}
+    #user-input{
+      width:100%;background:transparent;border:none;outline:none;
+      padding:11px 16px;font-size:14px;font-family:'Syne',sans-serif;
+      color:var(--text);resize:none;max-height:120px;overflow-y:auto;line-height:1.5;
+    }
+    #user-input::placeholder{color:var(--muted)}
+    #send-btn{
+      width:42px;height:42px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      flex-shrink:0;box-shadow:0 0 18px var(--glow);transition:all .15s;
+    }
+    #send-btn:hover{transform:translateY(-1px);box-shadow:0 4px 24px var(--glow)}
+    #send-btn:disabled{opacity:.4;cursor:default;transform:none}
+    #send-btn svg{width:17px;height:17px;fill:#fff}
+    #messages::-webkit-scrollbar{width:4px}
+    #messages::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:4px}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="logo-area">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">
+        <h1>Learn AI</h1>
+        <p>tutor școlar în orice limbă</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-backup" onclick="downloadBackup()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Backup
+      </button>
+      <div class="lang-area">
+        <span class="lang-label">limbă</span>
+        <select id="lang-select" onchange="onLangChange()">
+          <option value="Română">🇷🇴 Română</option>
+          <option value="English">🇬🇧 English</option>
+          <option value="Spanish">🇪🇸 Español</option>
+          <option value="French">🇫🇷 Français</option>
+          <option value="German">🇩🇪 Deutsch</option>
+          <option value="Italian">🇮🇹 Italiano</option>
+          <option value="Portuguese">🇵🇹 Português</option>
+          <option value="Russian">🇷🇺 Русский</option>
+          <option value="Arabic">🇸🇦 العربية</option>
+          <option value="Chinese (Simplified)">🇨🇳 中文</option>
+          <option value="Japanese">🇯🇵 日本語</option>
+          <option value="Korean">🇰🇷 한국어</option>
+          <option value="Turkish">🇹🇷 Türkçe</option>
+          <option value="Ukrainian">🇺🇦 Українська</option>
+          <option value="Greek">🇬🇷 Ελληνικά</option>
+        </select>
+        <span class="lang-pill" id="lang-pill">RO</span>
+      </div>
+      <a href="/logout" class="user-chip" id="user-chip">
+        <img id="user-avatar" src="" alt=""/>
+        <span id="user-name">...</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="subject-bar">
+    <button class="subj-btn active" data-subj="general" onclick="setSubject(this)">✦ Toate</button>
+    <button class="subj-btn" data-subj="math" onclick="setSubject(this)">∑ Matematică</button>
+    <button class="subj-btn" data-subj="science" onclick="setSubject(this)">⚗ Știință</button>
+    <button class="subj-btn" data-subj="history" onclick="setSubject(this)">⏳ Istorie</button>
+    <button class="subj-btn" data-subj="geography" onclick="setSubject(this)">🌍 Geografie</button>
+    <button class="subj-btn" data-subj="biology" onclick="setSubject(this)">🧬 Biologie</button>
+    <button class="subj-btn" data-subj="chemistry" onclick="setSubject(this)">⚛ Chimie</button>
+    <button class="subj-btn" data-subj="physics" onclick="setSubject(this)">💡 Fizică</button>
+    <button class="subj-btn" data-subj="literature" onclick="setSubject(this)">✍ Literatură</button>
+  </div>
+
+  <div id="messages">
+    <div class="msg ai">
+      <div class="avatar ai">L</div>
+      <div class="bubble-wrap">
+        <div class="bubble">Bună! Sunt <strong>Learn AI</strong> — tutorul tău școlar. Alege o materie și pune-mi orice întrebare. Sunt aici să te ajut! ✦</div>
+        <div class="chips">
+          <button class="chip" onclick="sendChip('Explică-mi fracțiile')">Fracții</button>
+          <button class="chip" onclick="sendChip('Ce este fotosinteza?')">Fotosinteză</button>
+          <button class="chip" onclick="sendChip('De ce a început Primul Război Mondial?')">WWI</button>
+          <button class="chip" onclick="sendChip('Cum scriu o compunere bună?')">Compunere</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="input-area">
+    <div id="input-wrap">
+      <textarea id="user-input" placeholder="Pune o întrebare despre școală…" rows="1"></textarea>
+    </div>
+    <button id="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const langCodes={'Română':'RO','English':'EN','Spanish':'ES','French':'FR','German':'DE','Italian':'IT','Portuguese':'PT','Russian':'RU','Arabic':'AR','Chinese (Simplified)':'ZH','Japanese':'JA','Korean':'KO','Turkish':'TR','Ukrainian':'UK','Greek':'EL'};
+  let currentLang='Română', activeSubject='general', history=[], isLoading=false;
+
+  // Load user info
+  fetch('/api/me').then(r=>r.json()).then(data=>{
+    if(data.loggedIn){
+      document.getElementById('user-name').textContent = data.user.name.split(' ')[0];
+      const img = document.getElementById('user-avatar');
+      img.src = data.user.avatar;
+      img.style.display = 'block';
+    }
+  });
+
+  function onLangChange(){
+    const sel=document.getElementById('lang-select');
+    currentLang=sel.value;
+    document.getElementById('lang-pill').textContent=langCodes[currentLang]||currentLang.slice(0,2).toUpperCase();
+    history=[];
+  }
+
+  function setSubject(btn){
+    document.querySelectorAll('.subj-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeSubject=btn.dataset.subj;
+  }
+
+  const textarea=document.getElementById('user-input');
+  textarea.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+  textarea.addEventListener('input',()=>{textarea.style.height='auto';textarea.style.height=Math.min(textarea.scrollHeight,120)+'px'});
+
+  function sendChip(text){textarea.value=text;sendMessage()}
+
+  // Backup: descarca conversatia ca fisier text
+  function downloadBackup(){
+    if(history.length===0){alert('Nu ai nicio conversație de salvat!');return}
+    const date=new Date().toLocaleDateString('ro-RO');
+    let text=`Learn AI — Backup Conversație\nData: ${date}\nMaterie: ${activeSubject}\nLimbă: ${currentLang}\n\n`;
+    text+='─'.repeat(40)+'\n\n';
+    history.forEach(msg=>{
+      const who=msg.role==='user'?'👤 Tu':'📚 Learn AI';
+      text+=`${who}:\n${msg.content}\n\n`;
+    });
+    const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=`learn-ai-backup-${Date.now()}.txt`;
+    a.click(); URL.revokeObjectURL(url);
+  }
+
+  function addMessage(role,text){
+    const msgs=document.getElementById('messages');
+    const div=document.createElement('div');
+    div.className=`msg ${role}`;
+    const formatted=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');
+    if(role==='ai'){
+      div.innerHTML=`<div class="avatar ai">L</div><div class="bubble-wrap"><div class="bubble">${formatted}</div></div>`;
+    } else {
+      const avatarSrc=document.getElementById('user-avatar').src;
+      div.innerHTML=`<div class="avatar user"><img src="${avatarSrc}" alt=""/></div><div class="bubble">${formatted}</div>`;
+    }
+    msgs.appendChild(div);
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+
+  function showTyping(){
+    const msgs=document.getElementById('messages');
+    const div=document.createElement('div');
+    div.className='msg ai';div.id='typing';
+    div.innerHTML=`<div class="avatar ai">L</div><div class="bubble-wrap"><div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+    msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+  }
+  function removeTyping(){const t=document.getElementById('typing');if(t)t.remove()}
+
+  function buildSystem(){
+    return `You are Learn AI, a friendly school tutor. ONLY help with school/academic subjects. CRITICAL: Always respond ENTIRELY in ${currentLang}. Every word in ${currentLang}. Be warm, encouraging, clear. Step-by-step for math. Use **bold** for key terms.${activeSubject!=='general'?`\nSubject: ${activeSubject}`:''}`;
+  }
+
+  async function sendMessage(){
+    if(isLoading)return;
+    const input=textarea.value.trim();
+    if(!input)return;
+    textarea.value='';textarea.style.height='auto';
+    addMessage('user',input);
+    history.push({role:'user',content:input});
+    isLoading=true;
+    document.getElementById('send-btn').disabled=true;
+    showTyping();
+    try{
+      const resp=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,system:buildSystem()})});
+      const data=await resp.json();
+      const reply=data.content?.[0]?.text||'A apărut o eroare.';
+      history.push({role:'assistant',content:reply});
+      removeTyping();addMessage('ai',reply);
+    }catch(err){
+      removeTyping();addMessage('ai','❌ Eroare de conexiune.');
+    }
+    isLoading=false;
+    document.getElementById('send-btn').disabled=false;
+    textarea.focus();
+  }
+</script>
+</body>
+</html>
